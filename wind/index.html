@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>When do two winds move together? · Shaoyan Ji</title>
+  <meta name="description" content="Replay measured wind paths from Bremen and Bremerhaven. Explore how wind agreement changes from ten minutes to four days across Germany.">
+  <meta name="theme-color" content="#0b2633">
+  <link rel="canonical" href="https://shaoyanji.github.io/wind/">
+  <meta property="og:title" content="When do two winds move together?">
+  <meta property="og:description" content="A wind atlas from the Weser to 734 grid cells across Germany.">
+  <meta property="og:image" content="https://shaoyanji.github.io/wind/cover.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="wind.css">
+  <script src="observations.js" defer></script>
+  <script src="wind.js" defer></script>
+</head>
+<body>
+  <header>
+    <nav class="wrap" aria-label="Article sections">
+      <a class="brand" href="#paths"><canvas id="mark" width="90" height="66" aria-hidden="true"></canvas>Wind Atlas</a>
+      <a href="#scale">Time scale</a><a href="#map">Germany</a><a href="#math">Proofs</a>
+      <a class="paper" href="atlas.pdf">Read paper <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
+
+  <main>
+    <section id="paths" class="dark">
+      <div class="wrap hero">
+        <div class="intro">
+          <p class="eyebrow">Bremen &amp; Bremerhaven &nbsp; / &nbsp; 56 km apart</p>
+          <h1>When do two winds <em>move together?</em></h1>
+          <p>Follow the wind recorded in two German cities. Over days, the paths bend in strikingly similar ways. Zoom in to ten minutes and the changes barely agree.</p>
+          <a class="next" href="#scale">Explore the time scales <span aria-hidden="true">↓</span></a>
+        </div>
+        <figure class="instrument">
+          <div class="bar">
+            <div class="key"><span>Bremen</span><span>Bremerhaven</span></div>
+            <div class="switch" role="group" aria-label="Path transformation">
+              <button id="raw" aria-pressed="true">Original</button>
+              <button id="bridge" aria-pressed="false">Remove drift</button>
+            </div>
+          </div>
+          <canvas id="pathsChart" role="img" aria-label="Cumulative hourly vectors over 27 days. The two stations make broad matching loops, with different amplitudes."></canvas>
+          <div class="controls">
+            <button id="play"><span aria-hidden="true">▶</span> Replay</button>
+            <input aria-label="Elapsed hours since 22 February 2004" type="range" id="time" min="0" max="648" value="648">
+            <output id="clock" for="time">19 Mar 2004</output>
+          </div>
+          <figcaption id="caption">Each step adds one hour of local wind. Dots mark days.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <noscript><p class="wrap">Enable JavaScript for the interactive charts or <a href="atlas.pdf">read the illustrated paper</a>.</p></noscript>
+    <article class="wrap">
+      <div class="story">
+        <h2>What are these loops?</h2>
+        <div>
+          <p>Imagine drawing an arrow for every hour of wind, then placing each arrow at the tip of the last. The result is a running total of motion measured at a fixed instrument. An air parcel would travel through different locations.</p>
+          <p>In 2004, the two stations shared 648 uninterrupted hours from 22 February through 19 March. The prevailing wind could explain some resemblance. Choose <strong>Remove drift</strong> above to subtract each path’s straight start-to-finish line at a constant rate.</p>
+          <p>Even then, their path agreement reaches <strong>0.987</strong> over those 27 days. Across February and March, restarting both paths at each of five missing hours gives <strong>0.984</strong>. A steady push adds up hour after hour. Quick changes often reverse and cancel. That gives slow turns much more weight in the picture. To see what happens at shorter scales, we have to compare the changes themselves.</p>
+        </div>
+      </div>
+      <section id="scale">
+        <p class="eyebrow">Weather stations &nbsp; / &nbsp; 2015–2025</p>
+        <h2>Change the clock, change the answer.</h2>
+        <p class="lede">Compare the mean wind vector in one window with the mean in the next. How closely do the two stations agree on the size and direction of that change?</p>
+        <div class="split scalegrid">
+          <div class="reading">
+            <label for="width">Duration of each window</label>
+            <output id="duration" for="width">1 hour</output>
+            <input type="range" id="width" min="0" max="10" value="3" aria-label="Duration of each window">
+            <div class="ends"><span>10 min</span><span>4 days</span></div>
+            <div aria-live="polite">
+              <p class="value" id="score">0.250</p>
+              <strong>Directional agreement</strong>
+              <p id="interval">95% interval &nbsp; 0.236 – 0.264</p>
+            </div>
+          </div>
+          <figure>
+            <canvas id="curve" role="img" aria-label="Agreement rises from 0.014 at ten minutes to 0.929 at one day and 0.967 at four days."></canvas>
+            <figcaption>Select a point or move the slider. The shaded band shows 95% uncertainty across all eleven windows.</figcaption>
+          </figure>
+        </div>
+        <p class="note">A score of 1 means the changes align perfectly up to a constant factor. Zero means no net alignment. Opposing changes can give negative scores. At ten minutes the score is <b>0.014</b>. Rebinning the ten-minute data into quarter hours gives <b>0.039</b>. At 24 hours it is <b>0.929</b>.</p>
+        <details>
+          <summary>How the comparison works</summary>
+          <p>We reverse the reported “from” bearing to get the direction of travel, then resolve the speed into east and north components. For a window of duration h, we subtract the average vector in the first window from the average in the next. We slide the start forward ten minutes at a time and drop windows with missing readings at either station.</p>
+          <p>For the resulting sequences x and y, add all simultaneous dot products and divide by the product of the two sequence lengths in vector space. This cosine weights larger changes more heavily. It measures agreement across the whole record, rather than the fraction of hours with identical wind.</p>
+          <p>Allowing a single rotation of one station’s vectors maximizes the cosine. At one hour that raises agreement from 0.250 to just 0.253. The interval beside the slider applies to that width. The band covers the eleven widths together. Both use 2,000 resamples of paired 28-day blocks to retain weather persistence. Shifting one station by whole years while preserving the calendar gave at most 0.015 agreement at 24 hours.</p>
+        </details>
+      </section>
+    </article>
+    <section id="map">
+      <div class="wrap split">
+        <div>
+          <p class="eyebrow">German wind atlas &nbsp; / &nbsp; 734 cells</p>
+          <h2>How far does shared weather reach?</h2>
+          <p>At each grid cell, look outward in rings until the agreement in wind changes falls to 0.5. As the window grows, the typical distance expands.</p>
+          <div class="switch" id="layers" role="group" aria-label="Map layer">
+            <button data-field="L1" aria-pressed="true">1 hour</button>
+            <button data-field="L4" aria-pressed="false">4 hours</button>
+            <button data-field="L8" aria-pressed="false">8 hours</button>
+            <button data-field="space_main" aria-pressed="false">Scaling</button>
+          </div>
+          <div id="mapStats" aria-live="polite">
+            <p class="value" id="median">83 km</p>
+            <strong id="metric">Median distance to half agreement</strong>
+            <p id="local"></p>
+          </div>
+          <p class="small" id="explain">One-hour changes are local. Try four and eight hours to see how their footprint expands.</p>
+        </div>
+        <figure>
+          <canvas id="germany" tabindex="0" aria-label="Germany, 100 metre ERA5 winds. Select a cell by pointing or using the arrow keys. Home returns to Bremen."></canvas>
+          <div class="legend"></div>
+          <div class="ends"><span id="low">50 km</span><span id="high">310 km</span></div>
+          <figcaption>Explore a cell by touch, pointer or arrow keys. The marker starts at Bremen’s nearest grid cell.</figcaption>
+        </figure>
+      </div>
+    </section>
+    <article class="wrap">
+      <div class="story">
+        <h2>Check the map against the ground.</h2>
+        <div>
+          <p>The map uses ERA5, a weather model that combines observations with atmospheric physics. It resolves broad weather patterns better than rapid local changes.</p>
+          <p>For Bremen and Bremerhaven, the nearest ERA5 cells at 10 m gave <strong>0.663</strong> agreement for one-hour changes. The instruments gave <strong>0.227</strong> over the same valid hours. This check uses DWD’s hourly archive. The slider above averages ten-minute readings, which gives a slightly different one-hour estimate.</p>
+          <p>That difference matters for energy planning. Two sites may share a lull for days yet experience different short ramps. Estimating the value of that diversity also takes turbine output, demand and grid constraints.</p>
+        </div>
+      </div>
+      <section id="math">
+        <p class="eyebrow">Fractal scaling &nbsp; / &nbsp; The mathematics</p>
+        <h2>Can one number describe the wind?</h2>
+        <p class="lede">Across 496 station pairs, the effect of distance changed with the clock. The answer also depended on how much weight we gave to extreme differences.</p>
+        <details open>
+          <summary>Why a pair of paths can look almost identical</summary>
+          <p>Take two patterns of equal strength, a slow swing S and a quick oscillation F. Let one station record S + F and the other S − F. Their dot product is the squared length of S minus the squared length of F, exactly zero.</p>
+          <p>Now add up each sequence. With the slowest and fastest discrete modes of a drift-corrected path, the accumulated slow swing dominates. For n steps, the path cosine becomes cos(π/n), which approaches 1. This example explains why the 2004 paths alone cannot tell us how local wind changes are related. <a href="atlas.pdf#page=2">See the derivation, p. 2 ↗</a></p>
+        </details>
+        <details>
+          <summary>Why distance and time interact</summary>
+          <p>If distance always multiplied agreement by the same factor, the ratio of distant to nearby agreement would stay fixed. For pairs 375–565 km apart compared with pairs under 110 km apart, that ratio rose from <b>0.249 at one hour</b> to <b>0.358 at eight hours</b>. The departure persisted in 2,778 complete blocks shared by all 32 stations. <a href="atlas.pdf#page=11">See the rank test, p. 11 ↗</a></p>
+        </details>
+        <details>
+          <summary>What the scaling layer measures</summary>
+          <p>Group neighbors into distance rings from 32 to 243 km. For each ring, find the root mean square difference in wind speed. Fit a straight line to its logarithm against log distance. A slope of 0.5 means doubling distance multiplies the typical difference by about 1.41 within the fitted range.</p>
+          <p>At Bremen the slope changes from 0.962 to 0.733 when we restrict neighbors to German centers. Across sampled German pairs, emphasizing extreme differences also changes the fitted slope. These are finite-scale observations. Start with a smooth surface through the data. Between grid points, add a patch of increasingly fine ripples that vanishes at its edges. The values at every station stay fixed. The ripples can change the limiting graph dimension from 2 to any value between 2 and 3. <a href="atlas.pdf#page=13">Read the construction, p. 13 ↗</a></p>
+        </details>
+        <details>
+          <summary>How to measure the turns with Green’s theorem</summary>
+          <p>Split a path into halves with net displacement vectors L and R. Close each half and the whole path with straight lines. The whole signed area equals the two smaller areas plus the triangle between them.</p>
+          <p class="formula">A = A<sub>left</sub> + A<sub>right</sub> + ½ (L<sub>east</sub> R<sub>north</sub> − L<sub>north</sub> R<sub>east</sub>)</p>
+          <p>Repeat the split to identify when the stations turn together. The agreement of signed turns rises from 0.016 for ten-minute halves to 0.894 for 640-minute halves. Four equal-speed steps can trace a square or a straight line. Both carry the same cubic-speed exposure, yet only the square encloses area. <a href="atlas.pdf#page=4">See the proof, p. 4 ↗</a></p>
+        </details>
+      </section>
+    </article>
+  </main>
+  <footer class="dark">
+    <div class="wrap">
+      <h2>Research &amp; data</h2>
+      <p>A continuation of Shaoyan Ji’s 2014 MSc thesis at the University of Freiburg, <cite>A Study on Energy Intermittency Reduction Strategies with Emphasis on Weather Pattern Prediction</cite>.</p>
+      <div class="downloads">
+        <a href="atlas.pdf">Research appendix · PDF ↗</a>
+        <a download href="atlas.csv">German atlas · CSV ↓</a>
+        <a download href="weser.csv">Station comparison · CSV ↓</a>
+        <a download href="wind-atlas-results.zip">Tables, figures &amp; provenance · ZIP ↓</a>
+      </div>
+      <p class="small">Derived from <a href="https://opendata.dwd.de/climate_environment/CDC/">DWD Climate Data Center</a> hourly and ten-minute wind and modified <a href="https://doi.org/10.24381/cds.adbb2d47">Copernicus Climate Change Service ERA5</a> data via Earthmover, both under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Map outline adapted from <a href="https://www.naturalearthdata.com/">Natural Earth</a>. The European Commission and ECMWF assume no responsibility for this use.</p>
+      <div class="bottom"><a href="/">Shaoyan Ji</a><a href="#paths">Back to top ↑</a></div>
+    </div>
+  </footer>
+</body>
+</html>
