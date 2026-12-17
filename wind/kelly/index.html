@@ -133,19 +133,19 @@ footer .wrap{display:flex;gap:18px 28px;flex-wrap:wrap}
 <div class="panel">
 <label for="strategy">Portfolio strategy · fitted on 2020–24</label>
 <select id="strategy">
-<option value="kelly">Kelly with imbalance settlement</option>
+<option value="kelly">Kelly with imbalance</option>
 <option value="half">Half Kelly</option>
-<option value="spot">Kelly ignoring imbalance in training</option>
+<option value="spot">Kelly · day-ahead fit</option>
 <option value="wind_only">Wind only · Kelly</option>
 <option value="solar_only">Solar only · Kelly</option>
 <option value="omit2022">Kelly excluding 2022</option>
-<option value="uncapped">Kelly without regional caps</option>
-<option value="connection">Kelly with €200/kW extra connection cost</option>
-<option value="cost_low">Kelly at low capital costs</option>
-<option value="cost_high">Kelly at high capital costs</option>
-<option value="tilt">Kelly with 15% higher PV yield</option>
+<option value="uncapped">Kelly · no regional cap</option>
+<option value="connection">Kelly · grid +€200/kW</option>
+<option value="cost_low">Kelly · low capital costs</option>
+<option value="cost_high">Kelly · high capital costs</option>
+<option value="tilt">Kelly · PV yield +15%</option>
 <option value="arithmetic">Highest mean surplus</option>
-<option value="equal">Equal budget per candidate</option>
+<option value="equal">Equal budget per project</option>
 </select>
 <div class="mix" aria-live="polite">
 <div><span>Wind</span><strong id="w"></strong></div>
@@ -171,7 +171,7 @@ footer .wrap{display:flex;gap:18px 28px;flex-wrap:wrap}
 <div class="kicker">The 2025 holdout</div>
 <h2>Wind paid the bills. Solar fell short.</h2>
 <p>Near Aurich, modeled wind output earned €34,564 per MW after costs. The second wind cell, in Schleswig-Holstein, earned €24,698. Only 15 of 690 wind cells covered their full costs in this replay. Both Bavarian solar cells in the base mix lost money. The model uses horizontal solar radiation and assumes merchant sales. The solar cell at 47.5° N, 13° E earned only about €49 per MWh at day-ahead prices in 2025, down from about €92 across the training years.</p>
-<p>Accounting for imbalance prices moved both solar picks east. At €1 million of annual budget, the 2025 settlement effect improved from −€6,260 to about +€4,150. Other cash flows also changed. The overall annual surplus was smaller with the imbalance-aware mix.</p>
+<p>The day-ahead fit ignores imbalance prices when choosing projects. Both portfolios pay or receive the imbalance price in the 2025 replay. Accounting for it during training moved both solar picks east. At €1 million of annual budget, the 2025 settlement effect improved from −€6,260 to about +€4,150. Other cash flows also changed. The overall annual surplus was smaller with the imbalance-aware mix.</p>
 <div class="table"><table>
 <thead><tr><th>Portfolio</th><th>Wind</th><th>Solar</th><th>Cash</th><th>2025 surplus</th><th>Worst month</th><th>Kelly score</th></tr></thead>
 <tbody id="compare"></tbody>
